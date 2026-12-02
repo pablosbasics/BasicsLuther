@@ -117,7 +117,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--rule)}
   <h3>Datierung</h3>
   <p>Wo der Tag bekannt ist, steht er da (etwa bei den acht Invokavitpredigten vom 9. bis 16. März 1522 oder der letzten Predigt in Eisleben). Bei Postillenpredigten steht das Erscheinungsjahr der Postille: Advents- und Weihnachtspostille 1522, Fastenpostille 1525, Sommerpostille (Cruciger) 1544. Die deutschen Predigten durchs Kirchenjahr entsprechen nach Inhalt und Stil der Hauspostille, die Luther 1531–1535 im eigenen Haus hielt; die Quelle nennt keine Vorlage, darum ist diese Zuordnung als ungefähr markiert. Acht Predigten ohne Angabe stehen am Ende.</p>
   <h3>Vorlesen</h3>
-  <p>Jede Predigt hat eine Vorlese-Spur. In Claude liest eine Claude-Stimme vor; sonst nutzt die Seite die Sprachausgabe des Geräts (unter Windows etwa „Microsoft Katja“, in Edge die „Natural“-Stimmen). Ein Klick auf einen Absatz liest ab dort. Tonaufnahmen von Luther gibt es nicht; die im Netz vorhandenen Hörfassungen sind moderne Lesungen schon schriftlich vorliegender Texte.</p>
+  <p>Jede Predigt hat eine Vorlese-Spur. In Claude liest eine Claude-Stimme vor; sonst nutzt die Seite die Sprachausgabe des Geräts und wählt dabei automatisch die natürlichste vorhandene Stimme (mit ★ markiert; unter Windows etwa die „Natural“-Stimmen in Edge, auf dem iPhone „Anna (Erweitert)“ oder eine „Premium“-Stimme, die man unter Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen kostenlos laden kann). Ein Klick auf einen Absatz liest ab dort. Tonaufnahmen von Luther gibt es nicht; die im Netz vorhandenen Hörfassungen sind moderne Lesungen schon schriftlich vorliegender Texte.</p>
   <h3>Nicht aufgenommen</h3>
   <p id="excl">Doppelte Texte, Übersichtsseiten, Auszüge und Stellen, an denen die Postille nur den Bibeltext oder einen Verweis enthält.</p>
   <h3>Daten herunterladen</h3>
@@ -138,6 +138,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--rule)}
   <select id="pvoice" aria-label="Stimme"></select>
   <button id="pclose" title="Vorlesen beenden" aria-label="Vorlesen beenden"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
   <div class="prog"><i id="pbar"></i></div>
+  <p id="ptip" hidden style="flex-basis:100%;margin:2px 0 0;font-size:13px;line-height:1.35;opacity:.85">Tipp fürs iPhone: Unter Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch die Stimme „Anna (Erweitert)“ oder eine „Premium“-Stimme laden, danach diese Seite neu laden. Mit ★ markierte Stimmen klingen am natürlichsten.</p>
 </div></div>
 
 <script>
@@ -293,15 +294,23 @@ async function openSermon(s){
 document.addEventListener('click',e=>{const el=e.target.closest('#txt [data-i]');if(el&&CUR&&CUR.blocks&&!getSelection().toString())P.start(+el.dataset.i)});
 
 /* ---------- Vorlesen ---------- */
+const BAD=/\b(eddy|flo|grandma|grandpa|gro(ß|ss)mutter|gro(ß|ss)vater|oma|opa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|good news|jester|organ|superstar|trinoids|whisper|zarvox|junior|kathy|fred|ralph)\b/i;
+const GOOD={de:/\b(anna|helena|petra|katja|markus|yannick|viktor|conrad|amala|seraphina|florian|killian|hedda|stefan|martin|vicki)\b/i,en:/\b(samantha|ava|zoe|allison|susan|tom|evan|nathan|daniel|serena|karen|moira|aria|jenny|guy|emma|brian|andrew|libby|sonia|ryan|ana|christopher|michelle)\b/i};
+function vscore(v,lang){const n=v.name;let s=0;
+  if(BAD.test(n))s-=100;if(/premium/i.test(n))s+=60;if(/enhanced|erweitert|verbessert/i.test(n))s+=50;if(/natural|neural/i.test(n))s+=55;if(/google/i.test(n))s+=35;
+  if(GOOD[lang]&&GOOD[lang].test(n))s+=20;if(v.lang.toLowerCase().replace('_','-')==(lang=='de'?'de-de':'en-us'))s+=5;if(v.default)s+=3;return s}
 const P={i:0,playing:false,paused:false,tok:0,want:false,queue:[],sent:0,
   rate(){return +$('#prate').value},
   engine(){return $('#pvoice').value||'browser'},
   setupVoices(){
     const sel=$('#pvoice'),cur=sel.value,lang=CUR?.s.lang||'de';let o='';
     if(caps.tts)o+=['buttery','airy','glassy','rounded'].map((v,i)=>`<option value="c:${v}">Claude-Stimme ${i+1}</option>`).join('');
-    const vs=(window.speechSynthesis?.getVoices()||[]).filter(v=>v.lang.toLowerCase().startsWith(lang));
-    o+=vs.length?vs.map(v=>`<option value="b:${esc(v.name)}">${esc(v.name.replace(/^Microsoft /,'').slice(0,34))}</option>`).join(''):(window.speechSynthesis?'<option value="b:">Gerätestimme</option>':'');
+    const all=(window.speechSynthesis?.getVoices()||[]).filter(v=>v.lang.toLowerCase().startsWith(lang)).map(v=>({v,s:vscore(v,lang)})).sort((a,b)=>b.s-a.s);
+    const vs=all.some(x=>x.s>-50)?all.filter(x=>x.s>-50):all;
+    o+=vs.length?vs.map(({v,s})=>`<option value="b:${esc(v.name)}">${s>=45?'★ ':''}${esc(v.name.replace(/^Microsoft /,'').replace(/ Online \(Natural\)/,' (Natural)').slice(0,38))}</option>`).join(''):(window.speechSynthesis?'<option value="b:">Gerätestimme</option>':'');
     sel.innerHTML=o;if([...sel.options].some(x=>x.value==cur))sel.value=cur;else{const pref=store.get('voice_'+lang,'');if(pref&&[...sel.options].some(x=>x.value==pref))sel.value=pref}
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+    $('#ptip').hidden=!(ios&&!caps.tts&&!(vs[0]&&vs[0].s>=45));
   },
   units(){return CUR.blocks.map(b=>b[1])},
   chunks(t,max){const out=[];let c='';for(const s of t.match(/[^.!?;:]+[.!?;:]*["“”’»«)]*\s*|.+$/g)||[t]){if((c+s).length>max&&c){out.push(c.trim());c=''}c+=s;while(c.length>max){out.push(c.slice(0,max));c=c.slice(max)}}if(c.trim())out.push(c.trim());return out},
