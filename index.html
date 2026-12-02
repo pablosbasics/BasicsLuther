@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luthers Predigten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@400;500;600&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<style>
+/* VOICE: still, reverent, exact – a reference library, not a brochure.
+   IDEA: the printed Postille of the 1500s: black text, red rubrics, a "Register" with hanging dates.
+   PICTURE: a timeline of all sermons 1518–1546, a printed year-ruler with red/black columns you can click.
+   COLOUR and TYPE: paper white + iron-gall ink + vermilion rubric; Fraktur only for the masthead, Garamond to read, Source Sans for controls.
+   LAYOUT: masthead and timeline across, register below; reader view is one calm 680px column with a fixed player. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131210);--ink:light-dark(#1b1916,#ebe6dd);--mut:light-dark(#696258,#a59d91);
+--red:light-dark(#c01622,#ff6f60);--rule:light-dark(#e7e2da,#2d2a26);--panel:light-dark(#f5f3ef,#1c1a17);--hi:light-dark(#fff1d6,#3a2c12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--red)}button,select,input{font:inherit;color:inherit}
+h1{font:400 clamp(38px,6vw,64px)/1.05 "UnifrakturMaguntia",serif;margin:0 0 10px;text-wrap:balance}
+.lead{font:400 clamp(18px,2vw,21px)/1.45 "EB Garamond",serif;margin:0;max-width:62ch}
+.lead b{font-weight:600}
+header nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:15px}
+.fig{position:relative;height:210px;margin-top:22px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig .bar{cursor:pointer}.fig .bar:hover rect{opacity:.8}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mut);margin-top:8px}
+.sw{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.tools{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(4,minmax(0,1fr));gap:10px;align-items:end;position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--rule)}
+label.f{display:grid;gap:3px;font-size:13px;color:var(--mut)}
+input[type=search],select{height:44px;border:1px solid var(--rule);background:var(--panel);border-radius:6px;padding:0 10px;font-size:16px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;height:44px}.seg button{flex:1;border:0;background:var(--panel);cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.status{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14px;color:var(--mut);padding:10px 0}
+.status label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);cursor:pointer;text-decoration:none;color:var(--ink);font-size:15px;white-space:nowrap}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn svg{width:16px;height:16px;fill:currentColor}
+.link{background:none;border:0;color:var(--red);cursor:pointer;text-decoration:underline;padding:0}
+ol.reg{list-style:none;margin:0;padding:0}
+.reg li{display:grid;grid-template-columns:8.2em minmax(0,1fr) auto;gap:4px 20px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.dt{font:500 19px/1.2 "EB Garamond",serif;color:var(--red);white-space:nowrap}.dt small{display:block;font:13px/1.3 "Source Sans 3",sans-serif;color:var(--mut);white-space:normal}
+.ti{font:500 20px/1.25 "EB Garamond",serif;margin:0;cursor:pointer}.ti:hover{color:var(--red)}
+.th{font:italic 17px/1.35 "EB Garamond",serif;color:var(--mut);margin:2px 0 0}
+.mt{font-size:14px;color:var(--mut);margin-top:4px}.mt b{font-weight:500;color:var(--ink)}
+.snip{font:16px/1.45 "EB Garamond",serif;margin-top:6px}.snip mark{background:var(--hi);color:inherit}
+.acts{display:flex;gap:8px;align-items:start;flex-wrap:wrap;justify-content:end}
+.lg{font:600 12px/1 "Source Sans 3",sans-serif;border:1px solid currentColor;border-radius:4px;padding:4px 5px;color:var(--mut)}
+.more{text-align:center;padding:18px}
+#reader{display:none}.rd{max-width:720px;margin:0 auto}
+.kick{font-size:14px;color:var(--red);font-weight:600}
+.rd h2{font:600 clamp(30px,4.5vw,44px)/1.08 "EB Garamond",serif;margin:6px 0 6px;text-wrap:balance}
+.rd .sub{font:italic 21px/1.35 "EB Garamond",serif;color:var(--mut);margin:0 0 14px}
+dl.meta{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:5px 14px;margin:16px 0;font-size:15px}
+dl.meta dt{color:var(--mut)}dl.meta dd{margin:0;overflow-wrap:anywhere}
+.note{font:italic 16px/1.45 "EB Garamond",serif;color:var(--mut);border-left:2px solid var(--red);padding-left:12px}
+.rd .acts{justify-content:start;margin:18px 0 26px}
+.txt{font:19px/1.62 "EB Garamond",serif;hyphens:auto;border-top:1.5px solid var(--ink);padding-top:22px}
+.txt p,.txt blockquote{margin:0 0 .85em;cursor:pointer;border-radius:4px;transition:background .3s}
+.txt p:hover,.txt blockquote:hover{background:var(--panel)}
+.txt blockquote{font-style:italic;padding-left:1.3em;color:var(--ink)}
+.txt h3{font:600 17px/1.3 "Source Sans 3",sans-serif;margin:1.6em 0 .6em;cursor:pointer}
+.txt .ref{font:600 15px/1.4 "Source Sans 3",sans-serif;color:var(--red);margin:0 0 .8em}
+.txt .n{font:600 12px "Source Sans 3",sans-serif;color:var(--red);margin-right:.5em}
+.txt .cur{background:var(--hi)!important}
+.pn{display:flex;justify-content:space-between;gap:12px;margin:30px 0 120px;flex-wrap:wrap}
+.pn button{max-width:48%;text-align:left}
+#player{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--ink);color:var(--bg);display:none;padding:10px max(3vw,12px) calc(10px + env(safe-area-inset-bottom))}
+#player .in{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#player button{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);background:none;color:var(--bg);cursor:pointer;display:grid;place-items:center}
+#player button.big{background:var(--red);border-color:var(--red);color:#fff;width:50px;height:50px}
+#player svg{width:20px;height:20px;fill:currentColor}
+#player select{height:40px;background:transparent;border-color:color-mix(in srgb,var(--bg) 35%,transparent);color:var(--bg);width:auto;font-size:15px}
+#player select option{color:#000}
+#pinfo{flex:1 1 220px;font-size:14px;line-height:1.35}#pinfo b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{height:3px;background:color-mix(in srgb,var(--bg) 25%,transparent);flex-basis:100%;border-radius:2px}.prog i{display:block;height:100%;background:var(--red);width:0}
+#about{display:none}.about{max-width:760px;font:18px/1.55 "EB Garamond",serif}.about h2{font:600 32px/1.1 "EB Garamond",serif}.about h3{font:600 17px "Source Sans 3",sans-serif;margin-top:1.6em}
+table.t{border-collapse:collapse;width:100%;font:15px/1.4 "Source Sans 3",sans-serif}.t td,.t th{border-bottom:1px solid var(--rule);padding:6px 8px 6px 0;text-align:left;vertical-align:top}.t td.r{text-align:right;white-space:nowrap}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--rule)}
+.empty{padding:40px 0;font:italic 19px "EB Garamond",serif;color:var(--mut)}
+@media(max-width:900px){.tools{grid-template-columns:repeat(2,minmax(0,1fr));position:static}.tools .q,.tools .segw{grid-column:1/-1}}
+@media(max-width:600px){.reg li{grid-template-columns:minmax(0,1fr)}.acts{justify-content:start}dl.meta{grid-template-columns:minmax(0,1fr)}dl.meta dt{margin-top:6px}.txt{font-size:18px}.fig{height:170px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Martin Luthers Predigten</h1>
+  <p class="lead" id="lead">Ein Register aller frei verfügbaren Predigten Luthers im Volltext, nach Datum geordnet. Jede Predigt lässt sich lesen, vorlesen und als PDF laden.</p>
+  <nav><a href="#start">Register</a><a href="#ueber">Über die Datenbank und Quellen</a></nav>
+  <div class="fig" id="fig" aria-label="Predigten je Jahr"><svg id="tl"></svg></div>
+  <div class="legend"><span><i class="sw" style="background:var(--red)"></i>deutsch</span><span><i class="sw" style="background:var(--ink)"></i>englisch (Lenker-Übersetzung)</span><span id="undated"></span><span>Ein Klick auf ein Jahr filtert das Register.</span></div>
+</div></header>
+
+<main class="band" style="padding-top:0">
+<div class="wrap" id="list">
+  <div class="tools">
+    <label class="f q">Suche in Titel, Anlass, Bibeltext<input type="search" id="q" placeholder="z. B. Advent, Lukas 2, Sakrament" autocomplete="off"></label>
+    <div class="f segw"><span style="font-size:13px;color:var(--mut)">Sprache</span><div class="seg" id="lang"><button data-v="" aria-pressed="true">Alle</button><button data-v="de" aria-pressed="false">Deutsch</button><button data-v="en" aria-pressed="false">Englisch</button></div></div>
+    <label class="f">Sammlung<select id="coll"><option value="">Alle Sammlungen</option></select></label>
+    <label class="f">Kirchenjahr<select id="kj"><option value="">Ganzes Jahr</option></select></label>
+    <label class="f">Ordnung<select id="sort"><option value="d">nach Datum</option><option value="dd">neueste zuerst</option><option value="k">nach Kirchenjahr</option><option value="l">nach Länge</option></select></label>
+  </div>
+  <div class="status"><span id="count">Lade Register …</span><label><input type="checkbox" id="ft"> auch im Volltext suchen</label><span id="ftinfo"></span><button class="link" id="reset" hidden>Filter zurücksetzen</button></div>
+  <ol class="reg" id="reg"></ol>
+  <div class="more"><button class="btn" id="morebtn" hidden>Weitere anzeigen</button></div>
+</div>
+
+<div class="wrap" id="reader"><article class="rd" id="rd"></article></div>
+
+<div class="wrap" id="about"><div class="about">
+  <h2>Über die Datenbank</h2>
+  <p>Von Luther sind über 2.000 Predigten überliefert. Die meisten liegen nur in der Weimarer Ausgabe vor, als Mitschriften in Latein und Frühneuhochdeutsch, und sind online nur als Scan zugänglich. Diese Datenbank versammelt die Predigten, die frei und als bearbeiteter Volltext im Netz stehen: die vollständige Kirchenpostille in der englischen Übersetzung von John Nicholas Lenker und die deutschen Predigten von Projekt Gutenberg-DE und glaubensstimme.de.</p>
+  <h3>Bestand</h3><table class="t" id="stock"></table>
+  <h3>Datierung</h3>
+  <p>Wo der Tag bekannt ist, steht er da (etwa bei den acht Invokavitpredigten vom 9. bis 16. März 1522 oder der letzten Predigt in Eisleben). Bei Postillenpredigten steht das Erscheinungsjahr der Postille: Advents- und Weihnachtspostille 1522, Fastenpostille 1525, Sommerpostille (Cruciger) 1544. Die deutschen Predigten durchs Kirchenjahr entsprechen nach Inhalt und Stil der Hauspostille, die Luther 1531–1535 im eigenen Haus hielt; die Quelle nennt keine Vorlage, darum ist diese Zuordnung als ungefähr markiert. Acht Predigten ohne Angabe stehen am Ende.</p>
+  <h3>Vorlesen</h3>
+  <p>Jede Predigt hat eine Vorlese-Spur. In Claude liest eine Claude-Stimme vor; sonst nutzt die Seite die Sprachausgabe des Geräts (unter Windows etwa „Microsoft Katja“, in Edge die „Natural“-Stimmen). Ein Klick auf einen Absatz liest ab dort. Tonaufnahmen von Luther gibt es nicht; die im Netz vorhandenen Hörfassungen sind moderne Lesungen schon schriftlich vorliegender Texte.</p>
+  <h3>Nicht aufgenommen</h3>
+  <p id="excl">Doppelte Texte, Übersichtsseiten, Auszüge und Stellen, an denen die Postille nur den Bibeltext oder einen Verweis enthält.</p>
+  <h3>Daten herunterladen</h3>
+  <p><a href="daten/predigten.csv">predigten.csv</a> (Register, Semikolon-getrennt) · <a href="daten/predigten.json">predigten.json</a> · <a href="daten/volltext.json">volltext.json</a> · luther_predigten.sqlite im ZIP-Paket der Website (SQLite mit Tabellen predigten, absaetze, sammlungen, quellen, kirchenjahr und Volltextindex).</p>
+  <h3>Quellen</h3>
+  <p>J. N. Lenker (Hg.), <i>Luther’s Church Postil</i>, 8 Bde., Minneapolis 1904–1909, digital: <a href="https://www.lutheranlibrary.org/504-luther-church-postil-complete/">lutheranlibrary.org</a>, aufbereitet in <a href="https://github.com/josuevbroque/kirchenpostille">github.com/josuevbroque/kirchenpostille</a> · Martin Luther, <i>Predigten durch ein Jahr</i>, <a href="https://projekt-gutenberg.org/authors/martin-luther/books/predigten-durch-ein-jahr">Projekt Gutenberg-DE</a> · <a href="https://www.glaubensstimme.de/doku.php?id=autoren:l:luther:start">glaubensstimme.de</a> (Texte nach Luthers Volksbibliothek, Lomler u. a.). Alle Texte sind gemeinfrei; jede Predigt nennt ihre genaue Fundstelle.</p>
+  <p><a href="#start">Zurück zum Register</a></p>
+</div></div>
+</main>
+<footer class="band"><div class="wrap">Luther-Predigten-Datenbank · Texte gemeinfrei, Quellen bei jeder Predigt · <a href="#ueber">Über die Datenbank</a></div></footer>
+
+<div id="player" role="region" aria-label="Vorlesen"><div class="in">
+  <button id="pprev" title="Vorheriger Absatz" aria-label="Vorheriger Absatz"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+  <button class="big" id="pplay" aria-label="Abspielen"><svg viewBox="0 0 24 24" id="picon"><path d="M7 4v16l13-8z"/></svg></button>
+  <button id="pnext" title="Nächster Absatz" aria-label="Nächster Absatz"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  <div id="pinfo"><b id="ptitle"></b><span id="pstat"></span></div>
+  <select id="prate" aria-label="Tempo"><option value="0.8">0,8×</option><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option><option value="1.5">1,5×</option></select>
+  <select id="pvoice" aria-label="Stimme"></select>
+  <button id="pclose" title="Vorlesen beenden" aria-label="Vorlesen beenden"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
+  <div class="prog"><i id="pbar"></i></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('lp_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lp_'+k,JSON.stringify(v))}catch(e){}}};
+let ALL=[],BY={},FT=null,shown=60,yearF=null;
+const F=Object.assign({q:'',lang:'',coll:'',kj:'',sort:'d',ft:false},store.get('f',{}));
+const KJ=['Advent','Weihnachten','Epiphaniaszeit','Vorfastenzeit','Passionszeit','Osterzeit','Pfingsten','Trinitatiszeit'];
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss');
+const fmt=n=>n.toLocaleString('de-DE'),dur=m=>m<120?m+' Min.':fmt(Math.round(m/60))+' Stunden';
+let caps={tts:null,dl:null};
+if(window.claude&&claude.use){claude.use('tts').then(t=>{caps.tts=t;if(t){hook();P.setupVoices()}}).catch(()=>{});claude.use('downloads').then(d=>{caps.dl=d}).catch(()=>{})}
+
+fetch('daten/predigten.json').then(r=>r.json()).then(d=>{ALL=d.predigten;ALL.forEach(s=>{BY[s.id]=s;s._n=norm([s.titel,s.thema,s.anlass,s.kirchenjahr,s.bibeltext,s.sammlung,s.datum_anzeige].join(' '))});init()}).catch(e=>{$('#count').textContent='Das Register konnte nicht geladen werden.'});
+
+function init(){
+  const de=ALL.filter(s=>s.lang=='de').length;
+  $('#lead').innerHTML=`<b>${ALL.length} Predigten</b> (${de} deutsch, ${ALL.length-de} englisch) aus den Jahren 1518 bis 1546, nach Datum geordnet. Jede lässt sich lesen, vorlesen und als PDF laden.`;
+  const colls=[...new Set(ALL.map(s=>s.sammlung))];
+  $('#coll').innerHTML+=colls.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('#kj').innerHTML+=KJ.map(c=>`<option>${c}</option>`).join('');
+  $('#q').value=F.q;$('#coll').value=F.coll;$('#kj').value=F.kj;$('#sort').value=F.sort;$('#ft').checked=F.ft;setLang(F.lang);
+  stock();timeline();route();
+  if(F.ft)loadFT();
+}
+function setLang(v){F.lang=v;document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))}
+function save(){store.set('f',F)}
+
+/* ---------- Zeitleiste ---------- */
+const svg=$('#tl');
+function timeline(){
+  const yrs={};ALL.forEach(s=>{if(!s.jahr)return;(yrs[s.jahr]??={de:0,en:0})[s.lang]++});
+  const und=ALL.filter(s=>!s.jahr).length;$('#undated').textContent=und?`${und} ohne Datum`:'';
+  const draw=()=>{
+    const W=svg.clientWidth,H=svg.clientHeight,y0=1517,y1=1547,pb=26,pt=18,x=y=>(y-y0)/(y1-y0)*W,bw=Math.max(6,W/(y1-y0)*.62);
+    const max=Math.max(...Object.values(yrs).map(v=>v.de+v.en)),sc=v=>v/max*(H-pb-pt);
+    let g='';
+    for(let y=1518;y<=1546;y++){const t=y%4==2||y==1546||y==1518;if(t&&(W>520||y%8==6||y==1518||y==1546))g+=`<text x="${x(y)}" y="${H-7}" text-anchor="middle" font-size="12" fill="var(--mut)">${y}</text><line x1="${x(y)}" x2="${x(y)}" y1="${H-pb}" y2="${H-pb+4}" stroke="var(--mut)"/>`}
+    for(const [y,v] of Object.entries(yrs)){const cx=x(+y),he=sc(v.en),hd=sc(v.de),sel=yearF==+y;
+      g+=`<g class="bar" data-y="${y}" role="button" aria-label="${y}: ${v.de+v.en} Predigten"><rect x="${cx-bw/2-3}" y="${pt-14}" width="${bw+6}" height="${H-pb-pt+14}" fill="transparent"/>`+
+      `<rect x="${cx-bw/2}" y="${H-pb-he}" width="${bw}" height="${he}" fill="var(--ink)" opacity="${yearF&&!sel?.25:1}"/>`+
+      `<rect x="${cx-bw/2}" y="${H-pb-he-hd}" width="${bw}" height="${hd}" fill="var(--red)" opacity="${yearF&&!sel?.25:1}"/>`+
+      `<text x="${cx}" y="${H-pb-he-hd-5}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${v.de+v.en}</text></g>`}
+    svg.innerHTML=g;
+  };
+  drawTL=draw;draw();const tlObs=new ResizeObserver(draw);tlObs.observe(svg);
+}
+let drawTL=()=>{};
+svg.addEventListener('click',e=>{const b=e.target.closest('.bar');if(!b)return;const y=+b.dataset.y;yearF=yearF==y?null:y;drawTL();shown=60;if(location.hash.startsWith('#p-')||location.hash=='#ueber')location.hash='start';else render();$('#list').scrollIntoView({behavior:'smooth'})});
+
+/* ---------- Register ---------- */
+function filtered(){
+  const q=norm(F.q.trim()),terms=q.split(/\s+/).filter(Boolean);
+  let r=ALL.filter(s=>(!F.lang||s.lang==F.lang)&&(!F.coll||s.sammlung==F.coll)&&(!F.kj||s.festkreis==F.kj)&&(!yearF||s.jahr==yearF));
+  if(terms.length)r=r.filter(s=>terms.every(t=>s._n.includes(t)||(F.ft&&FT&&FT[s.id]&&FT[s.id].includes(t))));
+  const kp=s=>s.kj_pos??999;
+  if(F.sort=='dd')r=[...r].reverse();
+  if(F.sort=='k')r=[...r].sort((a,b)=>kp(a)-kp(b)||a.nr-b.nr);
+  if(F.sort=='l')r=[...r].sort((a,b)=>b.woerter-a.woerter);
+  return r;
+}
+function snippet(s,q){
+  if(!q||!FT||!FT[s.id]||s._n.includes(norm(q).split(/\s+/)[0]))return '';
+  const t=norm(q).split(/\s+/)[0],i=FT[s.id].indexOf(t);if(i<0)return '';
+  const raw=FTraw[s.id],a=Math.max(0,i-90),part=raw.slice(a,i+t.length+110);
+  const j=norm(part).indexOf(t);
+  return `<div class="snip">… ${esc(part.slice(0,j))}<mark>${esc(part.slice(j,j+t.length))}</mark>${esc(part.slice(j+t.length))} …</div>`;
+}
+function datecell(s){const sm={Postillenausgabe:'Postillenausgabe','ungefähr':'ungefähr',unbekannt:'ohne Datum'}[s.datierung]||'';
+  return `<div class="dt">${esc(s.datierung=='unbekannt'?'o. J.':s.datum_anzeige)}${sm?`<small>${sm}</small>`:''}</div>`}
+function render(){
+  const r=filtered(),act=F.q||F.lang||F.coll||F.kj||yearF;
+  $('#count').textContent=`${r.length} von ${ALL.length} Predigten`+(yearF?` aus ${yearF}`:'')+` · ca. ${dur(r.reduce((a,s)=>a+s.minuten,0))} Vorlesezeit`;
+  $('#reset').hidden=!act;
+  $('#reg').innerHTML=r.length?r.slice(0,shown).map(s=>`<li>${datecell(s)}<div><h3 class="ti" data-id="${esc(s.id)}">${esc(s.lang=='en'&&s.thema?s.kurztitel:s.titel)}</h3>${s.lang=='en'&&s.thema?`<p class="th">${esc(s.thema)}</p>`:''}
+    <div class="mt">${[s.anlass&&`<b>${esc(s.anlass)}</b>`,s.bibeltext&&esc(s.bibeltext),esc(s.sammlung)].filter(Boolean).join(' · ')}</div>${snippet(s,F.q)}</div>
+    <div class="acts"><span class="lg" title="${s.lang=='de'?'deutsch':'englisch'}">${s.lang.toUpperCase()}</span><span class="mt" style="margin:0 4px;white-space:nowrap">${s.minuten} Min.</span>
+    <button class="btn pri" data-play="${esc(s.id)}" aria-label="Lesen und hören"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Hören</button><a class="btn" href="${esc(s.pdf)}" data-pdf="${esc(s.id)}" target="_blank" rel="noopener">PDF</a></div></li>`).join(''):`<li class="empty">Keine Predigt passt zu dieser Auswahl.</li>`;
+  $('#morebtn').hidden=r.length<=shown;$('#morebtn').textContent=`Weitere ${Math.min(60,r.length-shown)} von ${r.length-shown} anzeigen`;
+}
+$('#q').addEventListener('input',e=>{F.q=e.target.value;shown=60;save();render()});
+$('#lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.v);shown=60;save();render()});
+['coll','kj','sort'].forEach(k=>$('#'+k).addEventListener('change',e=>{F[k]=e.target.value;shown=60;save();render()}));
+$('#reset').addEventListener('click',()=>{Object.assign(F,{q:'',lang:'',coll:'',kj:''});yearF=null;$('#q').value='';$('#coll').value='';$('#kj').value='';setLang('');save();drawTL();render()});
+$('#morebtn').addEventListener('click',()=>{shown+=60;render()});
+$('#ft').addEventListener('change',e=>{F.ft=e.target.checked;save();if(F.ft&&!FT)loadFT();else render()});
+let FTraw={};
+function loadFT(){
+  $('#ftinfo').textContent='Volltext wird geladen …';
+  fetch('daten/volltext.json').then(async r=>{const rd=r.body.getReader();let got=0,ch=[];for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('#ftinfo').textContent=`Volltext wird geladen … ${(got/1e6).toFixed(1)} MB`}
+    const txt=new TextDecoder().decode(await new Blob(ch).arrayBuffer());FT={};JSON.parse(txt).forEach(([id,t])=>{FTraw[id]=t;FT[id]=norm(t)});$('#ftinfo').textContent='Volltext bereit';render()})
+  .catch(()=>{$('#ftinfo').textContent='Volltext konnte nicht geladen werden.'});
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-id]'),p=e.target.closest('[data-play]'),d=e.target.closest('[data-pdf]'),sv=e.target.closest('[data-save]');
+  const go=e.target.closest('[data-go]');
+  if(p){P.want=true;goto(p.dataset.play);return}
+  if(t&&t.classList.contains('ti')){goto(t.dataset.id);return}
+  if(go){goto(go.dataset.go);return}
+  if(sv){e.preventDefault();savePdf(BY[sv.dataset.save],sv)}
+});
+function goto(id){if(location.hash=='#p-'+id)route();else location.hash='p-'+id}
+async function savePdf(s,btn){
+  if(!caps.dl){window.open(s.pdf,'_blank');return}
+  const old=btn.textContent;btn.textContent='Lädt …';
+  try{const b=await (await fetch(s.pdf)).blob();await caps.dl.save({filename:s.pdf.split('/').pop(),data:b});btn.textContent='Gespeichert'}catch(err){btn.textContent='Nicht gespeichert'}
+  setTimeout(()=>btn.textContent=old,2500);
+}
+
+/* ---------- Bestand ---------- */
+function stock(){
+  const m={};ALL.forEach(s=>{const k=s.sammlung;(m[k]??={n:0,w:0,l:s.lang,y:new Set()});m[k].n++;m[k].w+=s.woerter;s.jahr&&m[k].y.add(s.jahr)});
+  $('#stock').innerHTML='<tr><th>Sammlung</th><th>Sprache</th><th class="r">Predigten</th><th class="r">Wörter</th></tr>'+Object.entries(m).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.l=='de'?'deutsch':'englisch'}</td><td class="r">${v.n}</td><td class="r">${fmt(v.w)}</td></tr>`).join('')+
+  `<tr><td><b>Gesamt</b></td><td></td><td class="r"><b>${ALL.length}</b></td><td class="r"><b>${fmt(ALL.reduce((a,s)=>a+s.woerter,0))}</b></td></tr>`;
+  fetch('daten/nicht_aufgenommen.json').then(r=>r.json()).then(x=>{$('#excl').textContent=`${x.length} Einträge der Quellen wurden nicht aufgenommen: doppelte Texte (${x.filter(e=>/textgleich|Doppel/.test(e.grund)).length}), Übersichtsseiten und Auszüge, Stellen, an denen die Postille nur den Bibeltext oder einen Verweis enthält (${x.filter(e=>/nur den Bibeltext/.test(e.grund)).length}), sowie Streitschriften und Traktate. Die Liste steht in daten/nicht_aufgenommen.json.`}).catch(()=>{});
+}
+
+/* ---------- Ansicht wechseln ---------- */
+function route(){
+  const h=location.hash.slice(1);
+  $('#list').style.display=$('#reader').style.display=$('#about').style.display='none';
+  if(h.startsWith('p-')&&BY[h.slice(2)]){$('#reader').style.display='block';openSermon(BY[h.slice(2)])}
+  else if(h=='ueber'){$('#about').style.display='block';$('#about').scrollIntoView()}
+  else{$('#list').style.display='block';render();if(h=='start')$('#list').scrollIntoView()}
+}
+window.addEventListener('hashchange',route);
+
+let CUR=null;const TEIL={};
+async function openSermon(s){
+  CUR={s,blocks:null};P.stop(true);
+  const i=ALL.indexOf(s),pv=ALL[i-1],nx=ALL[i+1];
+  const rows=[['Datum',s.datierung=='unbekannt'?'ohne Datum (Quelle nennt keines)':s.datum_anzeige+(s.datierung=='Postillenausgabe'?' (Erscheinungsjahr der Postille)':s.datierung=='ungefähr'?' (ungefähr)':'')],
+    ['Anlass',[s.anlass,s.kirchenjahr!=s.anlass&&s.kirchenjahr].filter(Boolean).join(' · ')],['Bibeltext',s.bibeltext],['Sammlung',s.sammlung_detail||s.sammlung],['Art',s.art],
+    ['Textfassung',(s.lang=='de'?'Deutsch – ':'Englisch – ')+s.textfassung],['Umfang',`${fmt(s.woerter)} Wörter · ca. ${s.minuten} Min. Vorlesezeit`]];
+  const url=u=>/^https:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https:\/\/(www\.)?/,'').slice(0,70))}</a>`:'';
+  $('#rd').innerHTML=`<p><a href="#start">← Zum Register</a></p><div class="kick">Nr. ${s.nr} · ${esc(s.sammlung)}</div>
+   <h2>${esc(s.lang=='en'&&s.thema?s.kurztitel:s.titel)}</h2>${s.lang=='en'&&s.thema?`<p class="sub">${esc(s.thema)}</p>`:''}
+   <dl class="meta">${rows.filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}<dt>Quelle</dt><dd>${esc(s.quelle_name)}<br>${url(s.quelle_url)}${s.quelle_url2?'<br>'+url(s.quelle_url2):''}</dd></dl>
+   ${s.hinweis?`<p class="note">${esc(s.hinweis)}</p>`:''}
+   <div class="acts"><button class="btn pri" id="rplay"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Vorlesen</button>
+   <a class="btn" href="${esc(s.pdf)}" target="_blank" rel="noopener">PDF öffnen</a><button class="btn" data-save="${esc(s.id)}">PDF speichern</button></div>
+   <div class="txt" id="txt"><p class="empty">Text wird geladen …</p></div>
+   <div class="pn">${pv?`<button class="btn" data-go="${esc(pv.id)}">← ${esc(pv.datum_anzeige)}: ${esc((pv.kurztitel||pv.titel).slice(0,40))}</button>`:'<span></span>'}
+   ${nx?`<button class="btn" data-go="${esc(nx.id)}">${esc(nx.datum_anzeige)}: ${esc((nx.kurztitel||nx.titel).slice(0,40))} →</button>`:''}</div>`;
+  window.scrollTo(0,0);document.title=(s.kurztitel||s.titel).slice(0,60)+' – Luthers Predigten';
+  $('#rplay').onclick=()=>P.toggle();
+  try{const tf='daten/texte/teil-'+String(s.teil).padStart(2,'0')+'.json';const part=TEIL[tf]||(TEIL[tf]=await (await fetch(tf)).json());if(CUR.s!==s)return;const d={blocks:part[s.id]};CUR.blocks=d.blocks;
+    $('#txt').innerHTML=d.blocks.map((b,i)=>b[0]=='h'?`<h3 data-i="${i}">${esc(b[1])}</h3>`:b[0]=='ref'?`<p class="ref" data-i="${i}">${esc(b[1])}</p>`:b[0]=='q'?`<blockquote data-i="${i}">${esc(b[1])}</blockquote>`:`<p data-i="${i}">${b[2]?`<span class="n">${esc(b[2])}</span>`:''}${esc(b[1])}</p>`).join('');
+    if(P.want){P.want=false;P.start(0)}
+  }catch(e){$('#txt').innerHTML='<p class="empty">Der Text konnte nicht geladen werden.</p>'}
+}
+document.addEventListener('click',e=>{const el=e.target.closest('#txt [data-i]');if(el&&CUR&&CUR.blocks&&!getSelection().toString())P.start(+el.dataset.i)});
+
+/* ---------- Vorlesen ---------- */
+const P={i:0,playing:false,paused:false,tok:0,want:false,queue:[],sent:0,
+  rate(){return +$('#prate').value},
+  engine(){return $('#pvoice').value||'browser'},
+  setupVoices(){
+    const sel=$('#pvoice'),cur=sel.value,lang=CUR?.s.lang||'de';let o='';
+    if(caps.tts)o+=['buttery','airy','glassy','rounded'].map((v,i)=>`<option value="c:${v}">Claude-Stimme ${i+1}</option>`).join('');
+    const vs=(window.speechSynthesis?.getVoices()||[]).filter(v=>v.lang.toLowerCase().startsWith(lang));
+    o+=vs.length?vs.map(v=>`<option value="b:${esc(v.name)}">${esc(v.name.replace(/^Microsoft /,'').slice(0,34))}</option>`).join(''):(window.speechSynthesis?'<option value="b:">Gerätestimme</option>':'');
+    sel.innerHTML=o;if([...sel.options].some(x=>x.value==cur))sel.value=cur;else{const pref=store.get('voice_'+lang,'');if(pref&&[...sel.options].some(x=>x.value==pref))sel.value=pref}
+  },
+  units(){return CUR.blocks.map(b=>b[1])},
+  chunks(t,max){const out=[];let c='';for(const s of t.match(/[^.!?;:]+[.!?;:]*["“”’»«)]*\s*|.+$/g)||[t]){if((c+s).length>max&&c){out.push(c.trim());c=''}c+=s;while(c.length>max){out.push(c.slice(0,max));c=c.slice(max)}}if(c.trim())out.push(c.trim());return out},
+  show(){
+    $('#player').style.display='block';$('#ptitle').textContent=CUR.s.kurztitel||CUR.s.titel;
+    const n=CUR.blocks.length,rest=CUR.blocks.slice(this.i).reduce((a,b)=>a+b[1].split(/\s+/).length,0);
+    $('#pstat').textContent=`Absatz ${this.i+1} von ${n} · noch ca. ${Math.max(1,Math.round(rest/150/this.rate()))} Min.`+(this.paused?' · angehalten':'');
+    $('#pbar').style.width=(this.i/n*100)+'%';
+    $('#picon').innerHTML=this.playing&&!this.paused?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';
+    document.querySelectorAll('#txt .cur').forEach(x=>x.classList.remove('cur'));
+    const el=document.querySelector(`#txt [data-i="${this.i}"]`);if(el&&this.playing){el.classList.add('cur');const r=el.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-120)el.scrollIntoView({block:'center',behavior:'smooth'})}
+  },
+  toggle(){if(!CUR?.blocks)return;if(!this.playing)this.start(this.i);else if(this.paused)this.resume();else this.pause()},
+  start(i){
+    if(!CUR?.blocks)return;this.stop(true);this.setupVoices();this.i=Math.max(0,Math.min(i,CUR.blocks.length-1));this.playing=true;this.paused=false;const tok=++this.tok;this.show();
+    const e=this.engine();
+    if(e.startsWith('c:')&&caps.tts){
+      this.queue=[];for(let k=this.i;k<CUR.blocks.length;k++)this.chunks(CUR.blocks[k][1],1800).forEach((t,j)=>this.queue.push({text:t,id:k+':'+j,voice:e.slice(2),language:CUR.s.lang,rate:this.rate()}));
+      this.sent=0;this.feed(tok,true);
+    }else this.bspeak(tok);
+  },
+  feed(tok,first){
+    const t=caps.tts,batch=this.queue.slice(this.sent,this.sent+8);if(!batch.length)return;this.sent+=batch.length;
+    const pr=first?t.speak(batch,{rate:this.rate()}):t.add(batch);
+    pr.then(()=>{if(tok==this.tok&&this.sent>=this.queue.length&&batch[batch.length-1].id==this.queue[this.queue.length-1].id)this.done(tok)}).catch(err=>{if(tok==this.tok&&err&&err.code&&err.code!='viewer_stopped'&&err.code!='interrupted'){$('#pstat').textContent='Claude-Stimme nicht verfügbar ('+err.code+'). Gerätestimme wählen.';this.playing=false;this.show()}});
+  },
+  bspeak(tok){
+    const ss=window.speechSynthesis;if(!ss){$('#pstat').textContent='Dieser Browser kann nicht vorlesen.';return}
+    const parts=this.chunks(CUR.blocks[this.i][1],220);let j=0;const name=this.engine().slice(2),v=ss.getVoices().find(x=>x.name==name);
+    const next=()=>{if(tok!=this.tok)return;if(j>=parts.length){if(this.i+1<CUR.blocks.length){this.i++;this.show();this.bspeak(tok)}else this.done(tok);return}
+      const u=new SpeechSynthesisUtterance(parts[j++]);u.lang=CUR.s.lang=='de'?'de-DE':'en-US';if(v)u.voice=v;u.rate=this.rate();u.onend=next;u.onerror=ev=>{if(ev.error!='interrupted'&&ev.error!='canceled'&&tok==this.tok){this.tok++;this.playing=false;this.show();$('#pstat').textContent='Die Sprachausgabe dieses Geräts meldet einen Fehler ('+ev.error+'). Bitte eine andere Stimme wählen.'}};ss.speak(u)};
+    next();
+  },
+  pause(){this.paused=true;if(this.engine().startsWith('c:')&&caps.tts)caps.tts.pause();else speechSynthesis.pause();this.show()},
+  resume(){this.paused=false;if(this.engine().startsWith('c:')&&caps.tts)caps.tts.resume();else speechSynthesis.resume();this.show()},
+  stop(silent){this.tok++;this.playing=false;this.paused=false;try{caps.tts&&caps.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(!silent)this.show();else{$('#player').style.display='none';document.querySelectorAll('#txt .cur').forEach(x=>x.classList.remove('cur'))}},
+  done(tok){if(tok!=this.tok)return;this.playing=false;this.i=0;$('#pstat').textContent='Ende der Predigt.';$('#picon').innerHTML='<path d="M7 4v16l13-8z"/>';$('#pbar').style.width='100%'}
+};
+window.P=P;
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>P.setupVoices();
+let hooked=false;function hook(){if(hooked||!caps.tts)return;hooked=true;
+  caps.tts.onLine(({id})=>{if(!id||!P.playing)return;const k=+String(id).split(':')[0];if(k!==P.i){P.i=k;P.show()}const idx=P.queue.findIndex(q=>q.id==id);if(P.sent-idx<4)P.feed(P.tok,false)});
+  caps.tts.onState(({state})=>{if(state=='paused'){P.paused=true;P.show()}else if(state=='speaking'&&P.paused){P.paused=false;P.show()}})}
+$('#pplay').onclick=()=>P.toggle();$('#pclose').onclick=()=>P.stop(true);
+$('#pprev').onclick=()=>P.start(Math.max(0,P.i-1));$('#pnext').onclick=()=>P.start(P.i+1);
+$('#prate').onchange=()=>{if(P.engine().startsWith('c:')&&caps.tts&&P.playing)caps.tts.setRate(P.rate());else if(P.playing)P.start(P.i);P.show()};
+$('#pvoice').onchange=()=>{store.set('voice_'+(CUR?.s.lang||'de'),$('#pvoice').value);if(P.playing)P.start(P.i)};
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||!CUR||$('#reader').style.display!='block')return;if(e.key==' '){e.preventDefault();P.toggle()}if(e.key=='ArrowRight'&&P.playing)P.start(P.i+1);if(e.key=='ArrowLeft'&&P.playing)P.start(P.i-1)});
+}
+</script>
+</body>
+</html>
